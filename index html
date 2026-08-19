@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiamanteBlack — Carpintaria, Reformas e Reparos | Marido de Aluguel</title>
+<meta name="description" content="Carpinteiro com mais de 13 anos de experiência. Carpintaria, alvenaria, elétrica, hidráulica, pintura e montagem — resolvo a casa toda.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --madeira-escura: #2B1D14;
+    --madeira-media: #4A3423;
+    --serragem: #C9A876;
+    --ferrugem: #B5502E;
+    --reboco: #EDE6D9;
+    --aco: #3A3A3A;
+    --verde-nivel: #5C7A5C;
+    --radius: 3px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--reboco);
+    color: var(--aco);
+    font-family: 'Work Sans', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .stencil {
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  a { color: inherit; }
+
+  img, svg { display: block; max-width: 100%; }
+
+  /* ---------- fita métrica (elemento assinatura) ---------- */
+  .fita {
+    height: 34px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--serragem) 0px, var(--serragem) 2px,
+      transparent 2px, transparent 20px
+    );
+    background-color: var(--madeira-escura);
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border-top: 2px solid var(--ferrugem);
+    border-bottom: 2px solid var(--ferrugem);
+  }
+  .fita span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--serragem);
+    white-space: nowrap;
+    animation: rolar 22s linear infinite;
+    padding-left: 100%;
+  }
+  @keyframes rolar {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-100%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fita span { animation: none; padding-left: 1rem; }
+  }
+
+  /* ---------- header ---------- */
+  header {
+    background: var(--madeira-escura);
+    color: var(--reboco);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .logo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .logo em {
+    font-style: normal;
+    color: var(--ferrugem);
+  }
+  nav { display: flex; gap: 18px; }
+  nav a {
+    font-size: 13px;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--serragem);
+    border-bottom: 2px solid transparent;
+    padding-bottom: 2px;
+    transition: border-color .2s;
+  }
+  nav a:hover, nav a:focus-visible { border-color: var(--ferrugem); }
+
+  @media (max-width: 640px) {
+    nav { display: none; }
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    background:
+      radial-gradient(circle at 85% 15%, rgba(181,80,46,0.25), transparent 45%),
+      linear-gradient(180deg, var(--madeira-escura) 0%, var(--madeira-media) 100%);
+    color: var(--reboco);
+    padding: 64px 24px 56px;
+    position: relative;
+  }
+  .hero .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--serragem);
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: clamp(30px, 8vw, 52px);
+    line-height: 1.05;
+    max-width: 14ch;
+    margin-bottom: 18px;
+  }
+  .hero h1 .destaque { color: var(--ferrugem); }
+  .hero p.lead {
+    font-size: 17px;
+    max-width: 46ch;
+    color: #D8CFC0;
+    margin-bottom: 30px;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px 22px;
+    border-radius: var(--radius);
+    border: 2px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform .15s ease, background .2s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--ferrugem); color: white; }
+  .btn-primary:hover { background: #9c4326; }
+  .btn-outline { background: transparent; border-color: var(--serragem); color: var(--serragem); }
+  .btn-outline:hover { background: rgba(201,168,118,0.12); }
+
+  /* ---------- serviços ---------- */
+  .servicos { padding: 56px 24px; max-width: 980px; margin: 0 auto; }
+  .servicos .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ferrugem);
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .servicos h2 { font-size: clamp(24px, 5vw, 34px); margin-bottom: 10px; }
+  .servicos > p { max-width: 60ch; color: #5a5a5a; margin-bottom: 32px; }
+
+  .grid-servicos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .tag-servico {
+    background: white;
+    border: 1px solid #DDD3C0;
+    border-left: 5px solid var(--serragem);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    position: relative;
+  }
+  .tag-servico .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #999;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .tag-servico h3 {
+    font-size: 16px;
+    margin-bottom: 6px;
+    color: var(--madeira-escura);
+  }
+  .tag-servico p { font-size: 14px; color: #6a6a6a; }
+
+  /* ---------- sobre ---------- */
+  .sobre {
+    background: var(--madeira-escura);
+    color: var(--reboco);
+    padding: 56px 24px;
+  }
+  .sobre-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (max-width: 720px) {
+    .sobre-inner { grid-template-columns: 1fr; }
+  }
+  .sobre h2 { font-size: clamp(24px, 5vw, 32px); margin-bottom: 16px; }
+  .sobre p { color: #D8CFC0; margin-bottom: 14px; }
+  .stat-row { display: flex; gap: 28px; margin-top: 22px; flex-wrap: wrap; }
+  .stat b {
+    display: block;
+    font-family: 'Oswald', sans-serif;
+    font-size: 34px;
+    color: var(--ferrugem);
+    line-height: 1;
+  }
+  .stat span { font-size: 12px; color: var(--serragem); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* ---------- IA ---------- */
+  .ia-section { padding: 56px 24px; max-width: 760px; margin: 0 auto; }
+  .ia-section .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ferrugem);
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .ia-section h2 { font-size: clamp(24px, 5vw, 30px); margin-bottom: 8px; }
+  .ia-section > p.desc { color: #5a5a5a; margin-bottom: 22px; max-width: 60ch; }
+
+  .oficina {
+    background: white;
+    border: 1px solid #DDD3C0;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .oficina-topo {
+    background: var(--madeira-media);
+    color: var(--reboco);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  #status-modelo { color: var(--serragem); }
+
+  #chat-log {
+    height: 340px;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #FBF9F5;
+  }
+  .msg {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .msg.usuario {
+    align-self: flex-end;
+    background: var(--ferrugem);
+    color: white;
+    border-bottom-right-radius: 0;
+  }
+  .msg.ia {
+    align-self: flex-start;
+    background: #EFE8D9;
+    color: var(--aco);
+    border-bottom-left-radius: 0;
+    border-left: 3px solid var(--serragem);
+  }
+  .msg.sistema {
+    align-self: center;
+    background: transparent;
+    color: #999;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  .oficina-input {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid #E5DCC8;
+    background: white;
+  }
+  .oficina-input input[type=text] {
+    flex: 1;
+    border: 1px solid #DDD3C0;
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 14.5px;
+  }
+  .oficina-input input[type=text]:focus-visible,
+  .btn:focus-visible,
+  .icon-btn:focus-visible {
+    outline: 2px solid var(--ferrugem);
+    outline-offset: 2px;
+  }
+  .icon-btn {
+    border: none;
+    background: var(--verde-nivel);
+    color: white;
+    width: 42px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .icon-btn.enviar { background: var(--madeira-escura); }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.ativo { background: var(--ferrugem); }
+
+  .aviso-ia {
+    font-size: 12px;
+    color: #999;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ---------- contato ---------- */
+  .contato {
+    background: var(--madeira-escura);
+    color: var(--reboco);
+    padding: 56px 24px;
+    text-align: center;
+  }
+  .contato h2 { font-size: clamp(24px, 6vw, 34px); margin-bottom: 12px; }
+  .contato p { color: #D8CFC0; max-width: 50ch; margin: 0 auto 26px; }
+
+  footer {
+    background: var(--madeira-escura);
+    border-top: 1px solid #4A3423;
+    color: #8a8072;
+    text-align: center;
+    padding: 18px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ---------- whatsapp flutuante ---------- */
+  .whats-flutuante {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #25D366;
+    color: white;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    z-index: 60;
+    text-decoration: none;
+    animation: pulsar 2.4s ease-in-out infinite;
+  }
+  @keyframes pulsar {
+    0%, 100% { box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+    50% { box-shadow: 0 4px 14px rgba(37,211,102,0.55); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .whats-flutuante { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="fita" aria-hidden="true">
+  <span>CARPINTARIA • ALVENARIA • ELÉTRICA • HIDRÁULICA • PINTURA • MONTAGEM • REFORMA • CARPINTARIA • ALVENARIA • ELÉTRICA • HIDRÁULICA • PINTURA • MONTAGEM • REFORMA •&nbsp;</span>
+</div>
+
+<header>
+  <div class="logo">DIAMANTE<em>BLACK</em></div>
+  <nav>
+    <a href="#servicos">Serviços</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#ia">Fale com a IA</a>
+    <a href="#contato">Contato</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <p class="eyebrow">CARPINTEIRO • BAHIA • 13+ ANOS DE OFÍCIO</p>
+  <h1>Não é só <span class="destaque">carpintaria</span>.<br>É a casa toda.</h1>
+  <p class="lead">
+    Sou marceneiro de formação, mas na prática viro pedreiro, eletricista, encanador
+    e pintor quando a obra pede. Se quebrou, empenou, vazou ou precisa ser montado —
+    eu resolvo. Marido de aluguel de verdade, não é força de expressão.
+  </p>
+  <div class="cta-row">
+    <a href="#contato" class="btn btn-primary">📲 Chamar no WhatsApp</a>
+    <a href="#ia" class="btn btn-outline">🪚 Perguntar pra IA primeiro</a>
+  </div>
+</section>
+
+<section class="servicos" id="servicos">
+  <p class="eyebrow">ÁREAS DE ATUAÇÃO</p>
+  <h2>Uma ligação, todos os ofícios</h2>
+  <p>Comecei na carpintaria, mas depois de mais de uma década em canteiro de obra
+  aprendi a resolver o que aparece pela frente. Essas são as frentes que eu cubro:</p>
+
+  <div class="grid-servicos">
+    <div class="tag-servico">
+      <span class="num">01</span>
+      <h3>Carpintaria</h3>
+      <p>Móveis sob medida, portas, janelas, deck, forro, estrutura de madeira e reparos em geral.</p>
+    </div>
+    <div class="tag-servico">
+      <span class="num">02</span>
+      <h3>Alvenaria</h3>
+      <p>Levantamento de parede, reboco, revestimento, pequenos reparos estruturais e acabamento.</p>
+    </div>
+    <div class="tag-servico">
+      <span class="num">03</span>
+      <h3>Elétrica básica</h3>
+      <p>Troca de tomada, interruptor, luminária e pequenos reparos de instalação residencial.</p>
+    </div>
+    <div class="tag-servico">
+      <span class="num">04</span>
+      <h3>Hidráulica básica</h3>
+      <p>Vazamento, troca de registro, torneira, sifão e pequenos reparos de encanamento.</p>
+    </div>
+    <div class="tag-servico">
+      <span class="num">05</span>
+      <h3>Pintura</h3>
+      <p>Pintura interna e externa, textura, massa corrida e preparação de superfície.</p>
+    </div>
+    <div class="tag-servico">
+      <span class="num">06</span>
+      <h3>Montagem de móveis</h3>
+      <p>Guarda-roupa, cama, estante, cozinha planejada — montagem rápida e nivelada.</p>
+    </div>
+    <div class="tag-servico">
+      <span class="num">07</span>
+      <h3>Reforma geral</h3>
+      <p>Quando o serviço mistura tudo isso ao mesmo tempo, é aqui que eu entro do início ao fim.</p>
+    </div>
+    <div class="tag-servico">
+      <span class="num">08</span>
+      <h3>Manutenção residencial</h3>
+      <p>Aquele reparo que fica pra depois há meses — vou lá e resolvo de vez.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sobre" id="sobre">
+  <div class="sobre-inner">
+    <div>
+      <h2>Quem tá do outro lado da ferramenta</h2>
+      <p>
+        Meu nome é Anderson, mas na obra me conhecem como DiamanteBlack.
+        Sou carpinteiro há mais de 13 anos, com experiência prática também
+        como pedreiro — aprendida no dia a dia da obra, não só na teoria.
+      </p>
+      <p>
+        Atendo em Bahia e região. Gosto de resolver o problema real do
+        cliente, não só o que tá escrito no orçamento — se no meio do
+        serviço aparecer outra coisa quebrada, eu digo com transparência
+        o que dá pra resolver junto.
+      </p>
+      <div class="stat-row">
+        <div class="stat"><b>13+</b><span>Anos de ofício</span></div>
+        <div class="stat"><b>8</b><span>Áreas de atuação</span></div>
+        <div class="stat"><b>100%</b><span>Mão na massa</span></div>
+      </div>
+    </div>
+    <div>
+      <svg viewBox="0 0 200 200" width="100%" role="img" aria-label="Ilustração de ferramentas: serrote, esquadro e prego">
+        <rect x="0" y="0" width="200" height="200" fill="#4A3423" rx="4"/>
+        <line x1="30" y1="150" x2="150" y2="60" stroke="#EDE6D9" stroke-width="6" stroke-linecap="round"/>
+        <path d="M30 150 L20 168 L45 158 Z" fill="#B5502E"/>
+        <circle cx="150" cy="60" r="6" fill="#C9A876"/>
+        <rect x="110" y="130" width="55" height="10" fill="#C9A876"/>
+        <rect x="150" y="105" width="10" height="60" fill="#C9A876"/>
+        <line x1="60" y1="40" x2="60" y2="90" stroke="#EDE6D9" stroke-width="4"/>
+        <line x1="60" y1="40" x2="90" y2="40" stroke="#EDE6D9" stroke-width="4"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="ia-section" id="ia">
+  <p class="eyebrow">MESTRE DE OBRA — IA LOCAL</p>
+  <h2>Tire a dúvida antes de ligar</h2>
+  <p class="desc">
+    Essa IA roda direto no seu navegador, sem servidor — mesma pegada dos
+    outros projetos que eu construí. Ela responde igual um carpinteiro
+    experiente respondendo um cliente: direto, no popular, sem enrolação.
+    Pergunte sobre reforma, reparo, material ou prazo.
+  </p>
+
+  <div class="oficina">
+    <div class="oficina-topo">
+      <span>🪚 mestre-de-obra.local</span>
+      <span id="status-modelo">clique em ⬇️ pra carregar o modelo</span>
+    </div>
+
+    <div id="chat-log">
+      <div class="msg sistema">O modelo (Qwen2.5-0.5B, ~350&nbsp;MB) baixa uma vez e fica salvo no navegador. No celular pode levar de 10 a 40 segundos pra responder — é local, sem internet depois de baixado.</div>
+    </div>
+
+    <div class="oficina-input">
+      <button id="btn-carregar" class="icon-btn" title="Carregar modelo" aria-label="Carregar modelo de IA">⬇️</button>
+      <input type="text" id="campo-pergunta" placeholder="Ex: como nivelar uma porta empenada?" disabled>
+      <button id="btn-voz" class="icon-btn" title="Falar respostas em voz alta" aria-label="Ativar voz nas respostas">🔊</button>
+      <button id="btn-enviar" class="icon-btn enviar" title="Enviar" aria-label="Enviar pergunta" disabled>➤</button>
+    </div>
+  </div>
+  <p class="aviso-ia">A IA dá orientação geral. Pra serviço elétrico, estrutural ou hidráulico de risco, sempre chame um profissional presencialmente.</p>
+</section>
+
+<section class="contato" id="contato">
+  <h2>Bateu o problema, chama no zap</h2>
+  <p>Manda uma foto do que precisa e um resumo do serviço. Eu respondo com
+  disponibilidade e um valor — sem enrolação, sem intermediário.</p>
+  <a class="btn btn-primary" id="link-whatsapp" href="#" target="_blank" rel="noopener">📲 Chamar DiamanteBlack no WhatsApp</a>
+</section>
+
+<footer>
+  DIAMANTEBLACK — CARPINTARIA &amp; REFORMAS · BAHIA, BRASIL
+</footer>
+
+<a class="whats-flutuante" id="whats-flutuante" href="#" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.79.47 3.48 1.29 4.94L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm0 18.09h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.14.82.84-3.06-.19-.31a8.19 8.19 0 1 1 6.98 3.87Zm4.5-6.14c-.25-.12-1.46-.72-1.68-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.96-.15.16-.29.18-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.7-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.42.06-.65.31-.22.25-.85.83-.85 2.03s.87 2.36 1 2.52c.12.16 1.7 2.6 4.13 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.28Z"/></svg>
+</a>
+
+<script>
+  // ====== CONFIGURAÇÃO: TROQUE PELO SEU NÚMERO REAL ======
+  // Formato: código do país + DDD + número, só dígitos.
+  const WHATSAPP_NUMERO = "5586995665914";
+  const WHATSAPP_MENSAGEM = "Olá! Vi seu site e quero orçar um serviço.";
+
+  const linkWhats = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(WHATSAPP_MENSAGEM)}`;
+  document.getElementById('link-whatsapp').href = linkWhats;
+  document.getElementById('whats-flutuante').href = linkWhats;
+
+  // ====== VOZ (Web Speech API) ======
+  let vozesDisponiveis = [];
+  let vozAtiva = false;
+
+  function carregarVozes() {
+    vozesDisponiveis = window.speechSynthesis.getVoices();
+  }
+  window.speechSynthesis.onvoiceschanged = carregarVozes;
+  carregarVozes();
+
+  function falar(texto) {
+    if (!vozAtiva) return;
+    window.speechSynthesis.cancel();
+    const mensagem = new SpeechSynthesisUtterance(texto);
+    const vozBoa = vozesDisponiveis.find(v => (v.name.includes("Google") || v.name.includes("Natural")) && v.lang.startsWith("pt"))
+      || vozesDisponiveis.find(v => v.lang.startsWith("pt"));
+    if (vozBoa) mensagem.voice = vozBoa;
+    mensagem.rate = 1.0;
+    mensagem.pitch = 1.0;
+    window.speechSynthesis.speak(mensagem);
+  }
+
+  document.getElementById('btn-voz').addEventListener('click', (e) => {
+    vozAtiva = !vozAtiva;
+    e.target.classList.toggle('ativo', vozAtiva);
+    e.target.textContent = vozAtiva ? '🔈' : '🔊';
+    if (vozAtiva) falar("Voz ativada. Vou ler minhas respostas em voz alta.");
+  });
+
+  // ====== IA LOCAL (transformers.js) ======
+  const chatLog = document.getElementById('chat-log');
+  const statusModelo = document.getElementById('status-modelo');
+  const btnCarregar = document.getElementById('btn-carregar');
+  const btnEnviar = document.getElementById('btn-enviar');
+  const campoPergunta = document.getElementById('campo-pergunta');
+
+  const PROMPT_SISTEMA =
+    "Você é o DiamanteBlack, um carpinteiro brasileiro com mais de 13 anos de " +
+    "experiência prática, que também mexe com alvenaria, elétrica básica, " +
+    "hidráulica básica, pintura e montagem de móveis. Você está conversando " +
+    "com um cliente em potencial pelo site. Responda em português do Brasil, " +
+    "de forma natural, direta e no popular — como um profissional experiente " +
+    "explicando pra um cliente, sem parecer um manual técnico e sem enrolar. " +
+    "Seja breve (poucas frases). Se a dúvida envolver risco (elétrica de " +
+    "alta carga, estrutura, gás), avise que é melhor uma avaliação presencial " +
+    "antes de mexer. Quando fizer sentido, sugira chamar no WhatsApp pelo " +
+    "botão do site pra orçar o serviço direito.";
+
+  let gerador = null;
+  let historico = [{ role: "system", content: PROMPT_SISTEMA }];
+  let modeloCarregado = false;
+
+  function addMensagem(texto, tipo) {
+    const div = document.createElement('div');
+    div.className = `msg ${tipo}`;
+    div.textContent = texto;
+    chatLog.appendChild(div);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    return div;
+  }
+
+  btnCarregar.addEventListener('click', async () => {
+    if (modeloCarregado) return;
+    btnCarregar.disabled = true;
+    statusModelo.textContent = 'baixando modelo... (só na primeira vez)';
+    addMensagem('Carregando o modelo no seu celular. Isso pode levar um tempo dependendo da conexão — só acontece uma vez.', 'sistema');
+
+    try {
+      const { pipeline, TextStreamer } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0');
+
+      gerador = await pipeline(
+        'text-generation',
+        'onnx-community/Qwen2.5-0.5B-Instruct',
+        {
+          dtype: 'q8',
+          progress_callback: (info) => {
+            if (info.status === 'progress' && info.progress) {
+              statusModelo.textContent = `baixando... ${Math.round(info.progress)}%`;
+            }
+          }
+        }
+      );
+
+      modeloCarregado = true;
+      statusModelo.textContent = '✅ modelo pronto';
+      btnCarregar.textContent = '✅';
+      campoPergunta.disabled = false;
+      btnEnviar.disabled = false;
+      addMensagem('Pronto! Pode perguntar. Sou eu, o DiamanteBlack — no que posso ajudar?', 'ia');
+      falar('Pronto! Pode perguntar. No que posso ajudar?');
+    } catch (erro) {
+      console.error(erro);
+      statusModelo.textContent = '⚠️ erro ao carregar';
+      addMensagem('Não consegui carregar o modelo agora. Pode ser conexão fraca ou pouca memória livre no celular. Tenta de novo ou chama direto no WhatsApp.', 'sistema');
+      btnCarregar.disabled = false;
+    }
+  });
+
+  async function enviarPergunta() {
+    const texto = campoPergunta.value.trim();
+    if (!texto || !modeloCarregado) return;
+
+    addMensagem(texto, 'usuario');
+    campoPergunta.value = '';
+    btnEnviar.disabled = true;
+    const bolhaEspera = addMensagem('pensando...', 'sistema');
+
+    historico.push({ role: 'user', content: texto });
+
+    try {
+      const saida = await gerador(historico, {
+        max_new_tokens: 200,
+        temperature: 0.7,
+        do_sample: true,
+      });
+
+      // extrai só a última resposta do assistente
+      const conversaFinal = saida[0].generated_text;
+      const respostaIA = conversaFinal[conversaFinal.length - 1].content.trim();
+
+      bolhaEspera.remove();
+      addMensagem(respostaIA, 'ia');
+      falar(respostaIA);
+      historico.push({ role: 'assistant', content: respostaIA });
+    } catch (erro) {
+      console.error(erro);
+      bolhaEspera.remove();
+      addMensagem('Deu ruim aqui na resposta. Tenta reformular a pergunta ou chama no WhatsApp que eu respondo pessoalmente.', 'sistema');
+    } finally {
+      btnEnviar.disabled = false;
+      campoPergunta.focus();
+    }
+  }
+
+  btnEnviar.addEventListener('click', enviarPergunta);
+  campoPergunta.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') enviarPergunta();
+  });
+</script>
+
+</body>
+</html>
