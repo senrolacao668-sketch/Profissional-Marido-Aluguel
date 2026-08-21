@@ -305,16 +305,20 @@
 
   .oficina-input {
     display: flex;
-    gap: 8px;
-    padding: 12px;
+    align-items: stretch;
+    gap: 6px;
+    padding: 10px;
     border-top: 1px solid #E5DCC8;
     background: white;
+    flex-wrap: nowrap;
   }
   .oficina-input input[type=text] {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
     border: 1px solid #DDD3C0;
     border-radius: var(--radius);
-    padding: 10px 12px;
+    padding: 10px 10px;
     font-family: 'Work Sans', sans-serif;
     font-size: 14.5px;
   }
@@ -328,10 +332,11 @@
     border: none;
     background: var(--verde-nivel);
     color: white;
-    width: 42px;
+    width: 38px;
+    min-width: 38px;
     border-radius: var(--radius);
     cursor: pointer;
-    font-size: 16px;
+    font-size: 15px;
     flex-shrink: 0;
   }
   .icon-btn.enviar { background: var(--madeira-escura); }
@@ -556,7 +561,7 @@
 <script>
   // ====== CONFIGURAÇÃO: TROQUE PELO SEU NÚMERO REAL ======
   // Formato: código do país + DDD + número, só dígitos.
-  const WHATSAPP_NUMERO = "5586995665914";
+  const WHATSAPP_NUMERO = "5573900000000";
   const WHATSAPP_MENSAGEM = "Olá! Vi seu site e quero orçar um serviço.";
 
   const linkWhats = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(WHATSAPP_MENSAGEM)}`;
@@ -648,7 +653,7 @@
 
       modeloCarregado = true;
       statusModelo.textContent = '✅ modelo pronto';
-      btnCarregar.textContent = '✅';
+      btnCarregar.style.display = 'none';
       campoPergunta.disabled = false;
       btnEnviar.disabled = false;
       addMensagem('Pronto! Pode perguntar. Sou eu, o DiamanteBlack — no que posso ajudar?', 'ia');
