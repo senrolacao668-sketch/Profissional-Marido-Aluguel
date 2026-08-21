@@ -517,20 +517,20 @@
   <p class="eyebrow">MESTRE DE OBRA — IA LOCAL</p>
   <h2>Tire a dúvida antes de ligar</h2>
   <p class="desc">
-    Essa IA roda direto no seu navegador, sem servidor — mesma pegada dos
-    outros projetos que eu construí. Ela responde igual um carpinteiro
-    experiente respondendo um cliente: direto, no popular, sem enrolação.
-    Pergunte sobre reforma, reparo, material ou prazo.
+    Essa IA roda direto no seu navegador, sem servidor. Ela consulta um arquivo
+    de conhecimento com tabelas de tinta, medidas, ferramentas e técnicas reais
+    antes de responder — e quando não encontra a resposta ali, avisa e te manda
+    chamar no WhatsApp em vez de inventar.
   </p>
 
   <div class="oficina">
     <div class="oficina-topo">
       <span>🪚 mestre-de-obra.local</span>
-      <span id="status-modelo">clique em ⬇️ pra carregar o modelo</span>
+      <span id="status-modelo">clique em ⬇️ pra carregar</span>
     </div>
 
     <div id="chat-log">
-      <div class="msg sistema">O modelo (Qwen2.5-0.5B, ~350&nbsp;MB) baixa uma vez e fica salvo no navegador. No celular pode levar de 10 a 40 segundos pra responder — é local, sem internet depois de baixado.</div>
+      <div class="msg sistema">Carrega dois modelos pequenos (geração + busca) e o arquivo de conhecimento do site. Só na primeira vez — depois fica salvo no navegador.</div>
     </div>
 
     <div class="oficina-input">
@@ -540,7 +540,7 @@
       <button id="btn-enviar" class="icon-btn enviar" title="Enviar" aria-label="Enviar pergunta" disabled>➤</button>
     </div>
   </div>
-  <p class="aviso-ia">A IA dá orientação geral. Pra serviço elétrico, estrutural ou hidráulico de risco, sempre chame um profissional presencialmente.</p>
+  <p class="aviso-ia">A IA responde com base no arquivo de conhecimento do site. Pra serviço elétrico, estrutural ou hidráulico de risco, sempre chame um profissional presencialmente.</p>
 </section>
 
 <section class="contato" id="contato">
@@ -561,7 +561,7 @@
 <script>
   // ====== CONFIGURAÇÃO: TROQUE PELO SEU NÚMERO REAL ======
   // Formato: código do país + DDD + número, só dígitos.
-  const WHATSAPP_NUMERO = "5573900000000";
+  const WHATSAPP_NUMERO = "5586995665914";
   const WHATSAPP_MENSAGEM = "Olá! Vi seu site e quero orçar um serviço.";
 
   const linkWhats = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(WHATSAPP_MENSAGEM)}`;
@@ -597,27 +597,34 @@
     if (vozAtiva) falar("Voz ativada. Vou ler minhas respostas em voz alta.");
   });
 
-  // ====== IA LOCAL (transformers.js) ======
+  // ====== IA LOCAL COM RAG (transformers.js) ======
   const chatLog = document.getElementById('chat-log');
   const statusModelo = document.getElementById('status-modelo');
   const btnCarregar = document.getElementById('btn-carregar');
   const btnEnviar = document.getElementById('btn-enviar');
   const campoPergunta = document.getElementById('campo-pergunta');
 
+  // Arquivo de conhecimento: mesmo repositório, mesma pasta do index.html
+  const ARQUIVO_CONHECIMENTO = './conhecimento.txt';
+
   const PROMPT_SISTEMA =
     "Você é o DiamanteBlack, um carpinteiro brasileiro com mais de 13 anos de " +
     "experiência prática, que também mexe com alvenaria, elétrica básica, " +
-    "hidráulica básica, pintura e montagem de móveis. Você está conversando " +
-    "com um cliente em potencial pelo site. Responda em português do Brasil, " +
-    "de forma natural, direta e no popular — como um profissional experiente " +
-    "explicando pra um cliente, sem parecer um manual técnico e sem enrolar. " +
-    "Seja breve (poucas frases). Se a dúvida envolver risco (elétrica de " +
-    "alta carga, estrutura, gás), avise que é melhor uma avaliação presencial " +
-    "antes de mexer. Quando fizer sentido, sugira chamar no WhatsApp pelo " +
-    "botão do site pra orçar o serviço direito.";
+    "hidráulica básica, pintura e montagem de móveis. Responda em português " +
+    "do Brasil, de forma natural, direta e no popular — como um profissional " +
+    "explicando pra um cliente, sem parecer manual técnico. Seja breve. " +
+    "Use SOMENTE as informações do CONTEXTO abaixo para responder. Se o " +
+    "CONTEXTO não tiver relação com a pergunta, diga claramente que não tem " +
+    "essa informação ainda e recomende chamar no WhatsApp pelo botão do site " +
+    "pra falar direto comigo. Nunca invente número, medida ou proporção que " +
+    "não esteja no CONTEXTO. Se a dúvida envolver risco (elétrica de alta " +
+    "carga, estrutura, gás), sempre recomende avaliação presencial.";
 
   let gerador = null;
-  let historico = [{ role: "system", content: PROMPT_SISTEMA }];
+  let extrator = null;
+  let pedacos = [];        // trechos do conhecimento.txt
+  let vetoresPedacos = []; // embeddings correspondentes
+  let historico = [];
   let modeloCarregado = false;
 
   function addMensagem(texto, tipo) {
@@ -629,39 +636,85 @@
     return div;
   }
 
+  // separa o conhecimento.txt em pedaços usando "### " como marcador de seção
+  function dividirEmPedacos(textoBruto) {
+    const brutos = textoBruto.split(/\n(?=###\s)/g).map(s => s.trim()).filter(Boolean);
+    return brutos.length ? brutos : [textoBruto.trim()];
+  }
+
+  function similaridadeCosseno(a, b) {
+    let produto = 0, normaA = 0, normaB = 0;
+    for (let i = 0; i < a.length; i++) {
+      produto += a[i] * b[i];
+      normaA += a[i] * a[i];
+      normaB += b[i] * b[i];
+    }
+    return produto / (Math.sqrt(normaA) * Math.sqrt(normaB));
+  }
+
+  async function buscarContexto(pergunta, topN = 3) {
+    if (!pedacos.length) return '';
+    const saidaConsulta = await extrator('query: ' + pergunta, { pooling: 'mean', normalize: true });
+    const vetorConsulta = Array.from(saidaConsulta.data);
+
+    const pontuados = vetoresPedacos.map((vec, i) => ({
+      indice: i,
+      pontuacao: similaridadeCosseno(vetorConsulta, vec)
+    }));
+    pontuados.sort((a, b) => b.pontuacao - a.pontuacao);
+
+    const RELEVANCIA_MINIMA = 0.74;
+    const melhores = pontuados.filter(p => p.pontuacao >= RELEVANCIA_MINIMA).slice(0, topN);
+    return melhores.map(p => pedacos[p.indice]).join('\n\n');
+  }
+
   btnCarregar.addEventListener('click', async () => {
     if (modeloCarregado) return;
     btnCarregar.disabled = true;
-    statusModelo.textContent = 'baixando modelo... (só na primeira vez)';
-    addMensagem('Carregando o modelo no seu celular. Isso pode levar um tempo dependendo da conexão — só acontece uma vez.', 'sistema');
 
     try {
-      const { pipeline, TextStreamer } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0');
+      const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0');
 
-      gerador = await pipeline(
-        'text-generation',
-        'onnx-community/Qwen2.5-0.5B-Instruct',
-        {
-          dtype: 'q8',
-          progress_callback: (info) => {
-            if (info.status === 'progress' && info.progress) {
-              statusModelo.textContent = `baixando... ${Math.round(info.progress)}%`;
-            }
+      statusModelo.textContent = 'baixando busca (1/3)...';
+      addMensagem('Carregando o motor de busca no conhecimento do site...', 'sistema');
+      extrator = await pipeline('feature-extraction', 'Xenova/multilingual-e5-small', { dtype: 'q8' });
+
+      statusModelo.textContent = 'baixando modelo (2/3)...';
+      addMensagem('Carregando o modelo de resposta (~350 MB, só na primeira vez)...', 'sistema');
+      gerador = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
+        dtype: 'q8',
+        progress_callback: (info) => {
+          if (info.status === 'progress' && info.progress) {
+            statusModelo.textContent = `baixando modelo... ${Math.round(info.progress)}%`;
           }
         }
-      );
+      });
+
+      statusModelo.textContent = 'lendo conhecimento (3/3)...';
+      addMensagem('Lendo o arquivo de conhecimento (conhecimento.txt)...', 'sistema');
+      const resposta = await fetch(ARQUIVO_CONHECIMENTO);
+      if (!resposta.ok) throw new Error('conhecimento.txt não encontrado');
+      const textoBruto = await resposta.text();
+      pedacos = dividirEmPedacos(textoBruto);
+
+      // gera o embedding de cada pedaço uma única vez
+      vetoresPedacos = [];
+      for (const pedaco of pedacos) {
+        const saida = await extrator('passage: ' + pedaco, { pooling: 'mean', normalize: true });
+        vetoresPedacos.push(Array.from(saida.data));
+      }
 
       modeloCarregado = true;
-      statusModelo.textContent = '✅ modelo pronto';
+      statusModelo.textContent = `✅ pronto · ${pedacos.length} tópicos carregados`;
       btnCarregar.style.display = 'none';
       campoPergunta.disabled = false;
       btnEnviar.disabled = false;
-      addMensagem('Pronto! Pode perguntar. Sou eu, o DiamanteBlack — no que posso ajudar?', 'ia');
-      falar('Pronto! Pode perguntar. No que posso ajudar?');
+      addMensagem('Pronto! Sou eu, o DiamanteBlack — pergunta sobre tinta, medida, ferramenta, o que for.', 'ia');
+      falar('Pronto! Pode perguntar.');
     } catch (erro) {
       console.error(erro);
       statusModelo.textContent = '⚠️ erro ao carregar';
-      addMensagem('Não consegui carregar o modelo agora. Pode ser conexão fraca ou pouca memória livre no celular. Tenta de novo ou chama direto no WhatsApp.', 'sistema');
+      addMensagem('Não consegui carregar tudo agora — pode ser conexão fraca, pouca memória, ou o conhecimento.txt não existe no repositório ainda. Tenta de novo ou chama no WhatsApp.', 'sistema');
       btnCarregar.disabled = false;
     }
   });
@@ -673,24 +726,35 @@
     addMensagem(texto, 'usuario');
     campoPergunta.value = '';
     btnEnviar.disabled = true;
-    const bolhaEspera = addMensagem('pensando...', 'sistema');
-
-    historico.push({ role: 'user', content: texto });
+    const bolhaEspera = addMensagem('procurando no conhecimento...', 'sistema');
 
     try {
-      const saida = await gerador(historico, {
+      const contexto = await buscarContexto(texto);
+
+      const mensagens = [{ role: 'system', content: PROMPT_SISTEMA }];
+      // mantém só as últimas trocas pra não pesar o modelo pequeno
+      const ultimas = historico.slice(-4);
+      mensagens.push(...ultimas);
+      mensagens.push({
+        role: 'user',
+        content: contexto
+          ? `CONTEXTO:\n${contexto}\n\nPERGUNTA DO CLIENTE: ${texto}`
+          : `CONTEXTO: (nada relevante encontrado)\n\nPERGUNTA DO CLIENTE: ${texto}`
+      });
+
+      const saida = await gerador(mensagens, {
         max_new_tokens: 200,
-        temperature: 0.7,
+        temperature: 0.6,
         do_sample: true,
       });
 
-      // extrai só a última resposta do assistente
       const conversaFinal = saida[0].generated_text;
       const respostaIA = conversaFinal[conversaFinal.length - 1].content.trim();
 
       bolhaEspera.remove();
       addMensagem(respostaIA, 'ia');
       falar(respostaIA);
+      historico.push({ role: 'user', content: texto });
       historico.push({ role: 'assistant', content: respostaIA });
     } catch (erro) {
       console.error(erro);
